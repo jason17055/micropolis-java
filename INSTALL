@@ -2,8 +2,8 @@ Prerequisites
 =============
 
 To build MicropolisJ you will need
- * Java Development Kit (version 7), get it from http://oracle.com/technetwork/java
- * Apache Ant, get it from http://ant.apache.org
+ * Java Development Kit (version 8 or later), get it from http://oracle.com/technetwork/java
+ * Apache Maven, get it from https://maven.apache.org
 
 
 Building the Package
@@ -11,18 +11,23 @@ Building the Package
 
   1. `cd' to the directory containing the package's source code.
 
-  2. Type `ant' to compile the package.
+  2. Type `mvn package' to compile and package the project.
+
+  3. Type `mvn test' to run unit tests.
+
+  4. Type `mvn verify' to generate a JaCoCo coverage report.
+     The HTML report is created in `target/site/jacoco/index.html'.
 
 
 Installing MicropolisJ
 ======================
 
-Everything you need to run the program is contained within the micropolisj.jar
-file, so just copy that file to wherever you like.
+Everything you need to run the program is contained within
+`target/micropolisj-1.7-SNAPSHOT.jar', so just copy that file to wherever
+you like.
 
 
 Running MicropolisJ
 ===================
 
-Type `java -jar micropolisj.jar` to run the program.
-
+Type `java -jar target/micropolisj-1.7-SNAPSHOT.jar` to run the program.

@@ -1,0 +1,181 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>net.micropolis</groupId>
+  <artifactId>micropolisj</artifactId>
+  <version>1.7-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <name>MicropolisJ</name>
+  <description>Micropolis for the Java platform</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>8</maven.compiler.release>
+    <junit.version>5.12.2</junit.version>
+    <jacoco.version>0.8.12</jacoco.version>
+  </properties>
+
+  <build>
+    <sourceDirectory>src</sourceDirectory>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+        <configuration>
+          <release>${maven.compiler.release}</release>
+          <excludes>
+            <exclude>test/**</exclude>
+          </excludes>
+          <compilerArgs>
+            <arg>-Xlint:unchecked</arg>
+            <arg>-Xlint:deprecation</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>native2ascii-localizations</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <native2ascii encoding="UTF-8" ext=".properties"
+                              src="${project.basedir}/strings"
+                              includes="**/*.utf8"
+                              dest="${project.build.outputDirectory}/micropolisj" />
+              </target>
+            </configuration>
+          </execution>
+
+          <execution>
+            <id>compose-tiles-and-copy-assets</id>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <mkdir dir="${project.build.outputDirectory}/tiles" />
+
+                <java classname="micropolisj.build_tool.MakeTiles" classpath="${project.build.outputDirectory}"
+                      fork="true" failonerror="true" dir="${project.basedir}/graphics" inputstring="">
+                  <sysproperty key="java.awt.headless" value="true" />
+                  <arg file="${project.basedir}/graphics/tiles.rc" />
+                  <arg file="${project.build.outputDirectory}/16x16" />
+                  <assertions>
+                    <enable />
+                  </assertions>
+                </java>
+
+                <java classname="micropolisj.build_tool.MakeTiles" classpath="${project.build.outputDirectory}"
+                      fork="true" failonerror="true" dir="${project.basedir}/graphics" inputstring="">
+                  <sysproperty key="java.awt.headless" value="true" />
+                  <sysproperty key="tile_size" value="8" />
+                  <arg file="${project.basedir}/graphics/tiles.rc" />
+                  <arg file="${project.build.outputDirectory}/8x8" />
+                </java>
+
+                <java classname="micropolisj.build_tool.MakeTiles" classpath="${project.build.outputDirectory}"
+                      fork="true" failonerror="true" dir="${project.basedir}/graphics" inputstring="">
+                  <sysproperty key="java.awt.headless" value="true" />
+                  <sysproperty key="tile_size" value="32" />
+                  <arg file="${project.basedir}/graphics/tiles.rc" />
+                  <arg file="${project.build.outputDirectory}/32x32" />
+                </java>
+
+                <java classname="micropolisj.build_tool.MakeTiles" classpath="${project.build.outputDirectory}"
+                      fork="true" failonerror="true" dir="${project.basedir}/graphics" inputstring="">
+                  <sysproperty key="java.awt.headless" value="true" />
+                  <sysproperty key="tile_size" value="3" />
+                  <arg file="${project.basedir}/graphics/tiles.rc" />
+                  <arg file="${project.build.outputDirectory}/sm" />
+                </java>
+
+                <copy file="${project.basedir}/graphics/tiles.rc" todir="${project.build.outputDirectory}" />
+                <copy file="${project.basedir}/tiles/aliases.txt" todir="${project.build.outputDirectory}/tiles" />
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>micropolisj.Main</mainClass>
+            </manifest>
+            <manifestEntries>
+              <Implementation-Version>${project.version}</Implementation-Version>
+            </manifestEntries>
+          </archive>
+          <excludes>
+            <exclude>micropolisj/build_tool/**</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+
+    <resources>
+      <resource>
+        <directory>resources</directory>
+        <excludes>
+          <exclude>**/*.xcf</exclude>
+          <exclude>**/Thumbs.db</exclude>
+        </excludes>
+      </resource>
+      <resource>
+        <directory>strings</directory>
+        <targetPath>micropolisj</targetPath>
+        <includes>
+          <include>**/*.properties</include>
+        </includes>
+      </resource>
+    </resources>
+  </build>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
